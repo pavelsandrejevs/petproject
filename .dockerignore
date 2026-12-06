@@ -1,0 +1,6 @@
+# Ignore everything in the project root by default
+*
+
+# Explicitly allow ONLY what Maven needs to build the JAR
+!pom.xml
+!src/
