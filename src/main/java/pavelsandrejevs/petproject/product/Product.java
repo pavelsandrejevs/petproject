@@ -1,0 +1,57 @@
+package pavelsandrejevs.petproject;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "pp_product")
+public class Product implements Serializable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Getter
+    private Long id;
+
+    @Column(nullable = false)
+    @Getter
+    @Setter
+    private String name;
+
+    @Column(name = "description", length = 1000, nullable = true)
+    @Getter
+    @Setter
+    private String description;
+
+    @Column(name = "price", precision = 12, scale = 2, nullable = false)
+    @Getter
+    @Setter
+    private BigDecimal price;
+
+    @Column(name = "average_rating", precision = 3, scale = 2, nullable = true) // 1.00 to 5.00
+    @Getter
+    @Setter
+    private BigDecimal averageRating;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "category_id", nullable = true)
+    @Getter
+    @Setter
+    private ProductCategory category;
+
+    public Product() {}
+    public Product(String name, BigDecimal price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    @Override
+    public String toString() {
+        // can't trigger loading of LAZY ProductCategory here
+        return "Product{id=" + id + ", name='" + name + ", price='" + price + "'}";
+    }
+
+}
