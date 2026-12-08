@@ -1,11 +1,7 @@
 databaseChangeLog:
-  - changeSet:
-      id: 001-baseline-schema
-      author: pavels
-      changes:
-        - sqlFile:
-            path: db/changelog/001-baseline.sql
-            relativeToChangelogFile: false
+  - include:
+      file: db/changelog/001-baseline.sql
+      relativeToChangelogFile: false
   #- include:
   #    file: db/changelog/002-add-new-stuff.sql
   #    relativeToChangelogFile: false
