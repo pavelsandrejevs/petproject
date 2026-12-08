@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject;
+package pavelsandrejevs.petproject.product;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
