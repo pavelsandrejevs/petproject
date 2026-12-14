@@ -1,11 +1,11 @@
-package pavelsandrejevs.petproject.order;
+package pavelsandrejevs.petproject.catalog.order;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import pavelsandrejevs.petproject.product.Product;
-import pavelsandrejevs.petproject.user.User;
+import pavelsandrejevs.petproject.catalog.product.Product;
+import pavelsandrejevs.petproject.catalog.user.User;
 
 import java.util.List;
 

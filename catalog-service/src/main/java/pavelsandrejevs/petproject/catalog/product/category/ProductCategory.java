@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject.product.category;
+package pavelsandrejevs.petproject.catalog.product.category;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -9,6 +9,7 @@ import java.io.Serializable;
 @Entity
 @Table(name = "pp_product_category")
 public class ProductCategory implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

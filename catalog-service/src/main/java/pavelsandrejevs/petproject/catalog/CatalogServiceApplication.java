@@ -6,19 +6,19 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.cache.annotation.EnableCaching;
-import pavelsandrejevs.petproject.order.Order;
-import pavelsandrejevs.petproject.order.OrderService;
-import pavelsandrejevs.petproject.product.Product;
-import pavelsandrejevs.petproject.product.ProductService;
-import pavelsandrejevs.petproject.user.User;
-import pavelsandrejevs.petproject.user.UserService;
+import pavelsandrejevs.petproject.catalog.order.Order;
+import pavelsandrejevs.petproject.catalog.order.OrderService;
+import pavelsandrejevs.petproject.catalog.product.Product;
+import pavelsandrejevs.petproject.catalog.product.ProductService;
+import pavelsandrejevs.petproject.catalog.user.User;
+import pavelsandrejevs.petproject.catalog.user.UserService;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @SpringBootApplication
 @EnableCaching
-public class PetprojectApplication {
+public class CatalogServiceApplication {
 
     @Autowired
     private ProductService productService;
@@ -30,7 +30,7 @@ public class PetprojectApplication {
     private OrderService orderService;
 
     public static void main(String[] args) {
-        SpringApplication.run(PetprojectApplication.class, args);
+        SpringApplication.run(CatalogServiceApplication.class, args);
     }
 
     @Bean

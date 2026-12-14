@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject.product.category;
+package pavelsandrejevs.petproject.catalog.product.category;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

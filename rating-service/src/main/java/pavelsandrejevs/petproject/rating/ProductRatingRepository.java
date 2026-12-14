@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject.product.rating;
+package pavelsandrejevs.petproject.rating;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -13,10 +13,12 @@ public interface ProductRatingRepository extends JpaRepository<ProductRating, Lo
 
     boolean existsByProductIdAndUserId(Long productId, Long userId);
 
-    @Query("SELECT AVG(r.score) FROM ProductRating r WHERE r.product.id = :productId")
-    BigDecimal findAverageScoreByProductId(@Param("productId") Long productId);
+    long countByProductId(Long productId);
 
-    @Query("SELECT DISTINCT r.product.id FROM ProductRating r WHERE r.user.id = :userId")
+    @Query("SELECT AVG(r.score) FROM ProductRating r WHERE r.productId = :productId")
+    BigDecimal averageScoreByProductId(@Param("productId") Long productId);
+
+    @Query("SELECT DISTINCT r.productId FROM ProductRating r WHERE r.userId = :userId")
     List<Long> findDistinctProductIdsByUserId(@Param("userId") Long userId);
 
     void deleteAllByUserId(Long userId);

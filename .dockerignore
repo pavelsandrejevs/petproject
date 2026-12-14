@@ -3,4 +3,9 @@
 
 # Explicitly allow ONLY what Maven needs to build the JAR
 !pom.xml
-!src/
+!catalog-service/pom.xml
+!rating-service/pom.xml
+!catalog-service/src/
+!catalog-service/src/**
+!rating-service/src/
+!rating-service/src/**

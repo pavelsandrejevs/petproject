@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject.order;
+package pavelsandrejevs.petproject.catalog.order;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;

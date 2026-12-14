@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject.order;
+package pavelsandrejevs.petproject.catalog.order;
 
 public enum OrderStatus {
     PENDING,

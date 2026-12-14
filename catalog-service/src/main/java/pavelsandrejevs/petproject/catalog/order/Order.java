@@ -1,16 +1,17 @@
-package pavelsandrejevs.petproject.order;
+package pavelsandrejevs.petproject.catalog.order;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import pavelsandrejevs.petproject.product.Product;
-import pavelsandrejevs.petproject.user.User;
+import pavelsandrejevs.petproject.catalog.product.Product;
+import pavelsandrejevs.petproject.catalog.user.User;
 
 import java.io.Serializable;
 
 @Entity
 @Table(name = "pp_order")
 public class Order implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

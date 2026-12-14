@@ -1,9 +1,9 @@
-package pavelsandrejevs.petproject.product;
+package pavelsandrejevs.petproject.catalog.product;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import pavelsandrejevs.petproject.product.category.ProductCategory;
+import pavelsandrejevs.petproject.catalog.product.category.ProductCategory;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "pp_product")
 public class Product implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

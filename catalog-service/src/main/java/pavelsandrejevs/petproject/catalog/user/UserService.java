@@ -1,4 +1,4 @@
-package pavelsandrejevs.petproject.user;
+package pavelsandrejevs.petproject.catalog.user;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
