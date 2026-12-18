@@ -22,4 +22,16 @@ public interface ProductRatingRepository extends JpaRepository<ProductRating, Lo
     List<Long> findDistinctProductIdsByUserId(@Param("userId") Long userId);
 
     void deleteAllByUserId(Long userId);
+
+    interface Aggregate {
+        long getCount();
+        BigDecimal getAverage();
+    }
+
+    @Query("""
+        SELECT COUNT(r) AS count, AVG(r.score) AS average
+        FROM ProductRating r
+        WHERE r.productId = :productId
+        """)
+    Aggregate findAggregateByProductId(@Param("productId") Long productId);
 }

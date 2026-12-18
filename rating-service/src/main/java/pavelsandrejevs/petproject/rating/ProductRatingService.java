@@ -5,12 +5,11 @@ import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.UUID;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -19,6 +18,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @Service
 @Transactional(readOnly = true)
+@Slf4j
 public class ProductRatingService {
 
     private final ProductRatingRepository ratingRepository;
@@ -38,16 +38,11 @@ public class ProductRatingService {
         this.topicName = topicName;
     }
 
-    @Cacheable("productRatings")
     public ProductRating getById(Long id) {
-        System.out.println("--> Cache MISS! Querying PostgreSQL for ID: " + id);
         return ratingRepository.findById(id).orElseThrow();
     }
 
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = "productRatings", allEntries = true),
-    })
+    @Transactional(isolation = Isolation.SERIALIZABLE)
     public ProductRating rateProduct(Long productId, Long userId, short score) {
         validateScore(score);
 
@@ -63,22 +58,37 @@ public class ProductRatingService {
         ratingRepository.save(rating);
         ratingRepository.flush();
 
-        long count = ratingRepository.countByProductId(productId);
-        BigDecimal average = (count == 0)
-            ? null
-            : ratingRepository.averageScoreByProductId(productId)
-                    .setScale(2, RoundingMode.HALF_UP);
-
-        ProductRatingUpdatedEvent event = new ProductRatingUpdatedEvent(
-            UUID.randomUUID(),
-            productId,
-            average,
-            count,
-            Instant.now()
-        );
-        publishAfterCommit(event);
+        computeAverageAndSendEvent(productId);
 
         return rating;
+    }
+
+    @Transactional(isolation = Isolation.SERIALIZABLE)
+    public void deleteRating(Long productId, Long userId) {
+        ProductRating rating = ratingRepository.findByProductIdAndUserId(productId, userId)
+                .orElseThrow();
+        ratingRepository.delete(rating);
+        ratingRepository.flush();
+
+        computeAverageAndSendEvent(productId);
+    }
+
+    private void computeAverageAndSendEvent(Long productId) {
+        ProductRatingRepository.Aggregate agg = ratingRepository.findAggregateByProductId(productId);
+
+        long count = agg.getCount();
+        BigDecimal average = (count == 0 || agg.getAverage() == null)
+            ? null
+            : agg.getAverage().setScale(2, RoundingMode.HALF_UP);
+
+        ProductRatingUpdatedEvent event = new ProductRatingUpdatedEvent(
+                UUID.randomUUID(),
+                productId,
+                average,
+                count,
+                Instant.now()
+        );
+        publishAfterCommit(event);
     }
 
     private void validateScore(short score) {
@@ -88,13 +98,21 @@ public class ProductRatingService {
     }
 
     private void publishAfterCommit(ProductRatingUpdatedEvent event) {
+        String message = objectMapper.writeValueAsString(event);
+
+        log.info("Producer sending the event: ");
+        log.info("event: {}", event);
+        log.info("message: {}", message);
+
         Runnable sendTask = () -> {
-            try {
-                String json = objectMapper.writeValueAsString(event);
-                kafkaTemplate.send(topicName, event.productId().toString(), json);
-            } catch (Exception ex) {
-                throw new RuntimeException("Failed to serialize or send rating event", ex);
-            }
+            kafkaTemplate.send(topicName, event.productId().toString(), message)
+                    .whenComplete((result, ex) -> {
+                        if (ex != null) {
+                            log.error("Failed to send rating event", ex);
+                        } else {
+                            log.info("Sent rating event");
+                        }
+                    });
         };
 
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
@@ -107,16 +125,6 @@ public class ProductRatingService {
         } else {
             sendTask.run();
         }
-    }
-
-    @Transactional
-    @Caching(evict = {
-            @CacheEvict(value = "productRatings", allEntries = true),
-    })
-    public void deleteRating(Long productId, Long userId) {
-        ProductRating rating = ratingRepository.findByProductIdAndUserId(productId, userId)
-                .orElseThrow();
-        ratingRepository.delete(rating);
     }
 
 }

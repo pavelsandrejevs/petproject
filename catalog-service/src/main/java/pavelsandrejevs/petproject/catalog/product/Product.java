@@ -7,6 +7,7 @@ import pavelsandrejevs.petproject.catalog.product.category.ProductCategory;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
 @Table(name = "pp_product")
@@ -23,20 +24,25 @@ public class Product implements Serializable {
     @Setter
     private String name;
 
-    @Column(name = "description", length = 1000, nullable = true)
-    @Getter
-    @Setter
-    private String description;
-
     @Column(name = "price", precision = 12, scale = 2, nullable = false)
     @Getter
     @Setter
     private BigDecimal price;
 
+    @Column(name = "description", length = 1000, nullable = true)
+    @Getter
+    @Setter
+    private String description;
+
     @Column(name = "average_rating", precision = 3, scale = 2, nullable = true) // 1.00 to 5.00
     @Getter
     @Setter
     private BigDecimal averageRating;
+
+    @Column(name = "rating_updated_at", nullable = true)
+    @Getter
+    @Setter
+    private Instant ratingUpdatedAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "category_id", nullable = true)
@@ -53,7 +59,7 @@ public class Product implements Serializable {
     @Override
     public String toString() {
         // can't trigger loading of LAZY ProductCategory here
-        return "Product{id=" + id + ", name='" + name + ", price='" + price + "'}";
+        return "Product{id=" + id + ", name=" + name + ", price=" + price + "}";
     }
 
 }

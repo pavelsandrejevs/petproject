@@ -3,14 +3,14 @@ package pavelsandrejevs.petproject.catalog.product.category;
 import java.util.List;
 import java.util.Locale;
 
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
+@Slf4j
 public class ProductCategoryService {
 
     private final ProductCategoryRepository repository;
@@ -23,9 +23,7 @@ public class ProductCategoryService {
         return repository.findAll();
     }
 
-    @Cacheable("productCategories")
     public ProductCategory getById(Long id) {
-        System.out.println("--> Cache MISS! Querying PostgreSQL for ID: " + id);
         return repository.findById(id).orElseThrow();
     }
 
@@ -46,7 +44,6 @@ public class ProductCategoryService {
     }
 
     @Transactional
-    @CacheEvict(value = "productCategories", key = "#id")
     public ProductCategory renameCategory(Long id, String newName) {
         String normalizedName = checkAndNormalizeName(newName);
         ProductCategory category = getById(id);
@@ -63,7 +60,6 @@ public class ProductCategoryService {
     }
 
     @Transactional
-    @CacheEvict(value = "productCategories", key = "#id")
     public void deleteCategory(Long id) {
         ProductCategory category = getById(id);
         try {
